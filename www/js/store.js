@@ -923,7 +923,7 @@ export function seedDemo() {
   db.sync.ready = true;
   Object.assign(db.settings,{ onboarded:true, uid:team[0].id, watch:false, autoPrint:false });
   for (const u of team) add('profiles',{id:u.id,name:u.display,role:u.role,icon:u.icon});
-  for (let k=5; k>=0; k--) setPrice(ago(k), [8000,8500,9000,10000,10000,9500][k]);
+  for (let k=11; k>=0; k--) setPrice(ago(k), [8000,8500,9000,10000,10000,9500,8500,8000,7500,7000,7000,7500][k]);
   const cabs = ['واحد','اثنين','ثلاثة'].flatMap((num,g) => {
     const gen = addGenerator({name:'مولد رقم '+num});
     return phasesOf(gen.id).flatMap((phase,p) => [0,1].map(j => addCabinet({
@@ -936,11 +936,11 @@ export function seedDemo() {
   for (let i=0; i<100; i++) {
     const j = (i*23)%50, father = (j + (i<50 ? 7 : 29))%50;
     const name = [first[j],first[father],first[(j+17)%50],family[(i*7+Math.floor(i/50)*3)%25]].join(' ');
-    const s = addSubscriber({ name, phone:'077'+(i%2)+String(100000+(i*47981+136829)%900000),
+    const s = addSubscriber({ name, phone:'077'+(i%2)+String(1000000+(i*847981+136829)%9000000),
       cabinetId:cabs[(i%3)*6+Math.floor(i/3)%6].id, no:1+Math.floor(i/18)*2+Math.floor(i/3)%2,
-      startYM:ago(5), amps:[5,3,4,6,8,2,4,5,3,7,4][i%11], ampType:i%8?'عادي':'ذهبي' });
+      startYM:ago(11), amps:[5,3,4,6,8,2,4,5,3,7,4][i%11], ampType:i%8?'عادي':'ذهبي' });
     s.photo = i;
-    s.createdAt = new Date(today.getFullYear(),today.getMonth()-5,1).getTime();
+    s.createdAt = new Date(today.getFullYear(),today.getMonth()-11,1).getTime();
     subs.push(s);
   }
   // Use the same billing and receipt code paths as manual payments.
@@ -950,12 +950,13 @@ export function seedDemo() {
     Object.assign(item,data,{createdAt:at,createdBy:u.display});
     Object.assign(db.log[0],data);
   }
-  for (let k=5;k>=0;k--) {
+  for (let k=11;k>=0;k--) {
     const ym=ago(k);
     for (const [i,s] of subs.entries()) {
-      if ((k===0 && i%10>=7) || (k===1 && i%10===9) || (k===2 && i%20===19)) continue;
+      const group=(i*7+Math.floor(i/10)*3)%10;
+      if ((k===0 && group>=7) || (k===1 && group===9) || (k===2 && group===9 && Math.floor(i/10)%2)) continue;
       const due = dueOf(s,ym);
-      const partial = k===0 && i%10===6;
+      const partial = k===0 && group===6;
       const discount = !partial && (i+k)%17===0 ? 1000 : 0;
       const amount = partial ? Math.floor(due/2000)*1000 : due-discount;
       const {receipt} = payAmount(s.id,[ym],amount,false,discount);

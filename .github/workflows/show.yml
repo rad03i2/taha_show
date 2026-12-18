@@ -31,7 +31,7 @@ jobs:
           key: show54-${{ runner.os }}-${{ hashFiles('package.json') }}
       - name: Build with a fresh runner signing key
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon || ./gradlew assembleDebug --no-daemon
+        run: ./gradlew assembleDebug --no-daemon || ./gradlew -I ../scripts/gradle-mirror.init.gradle assembleDebug --no-daemon
       - name: Verify signature, identity, permissions and assets
         run: |
           set -eo pipefail
@@ -67,3 +67,32 @@ jobs:
         with:
           name: Interface-checks
           path: checks
+  emulator:
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Taha-Show-54
+      - name: Allow runner to use hardware virtualization
+        run: sudo setfacl -m u:"$(whoami)":rw /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          disable-animations: true
+          profile: pixel_4
+          script: |
+            adb install Taha-Show-54.apk
+            adb shell am start -W -n com.taha.generator.show/.MainActivity
+            sleep 10
+            adb shell pidof com.taha.generator.show
+            adb exec-out screencap -p > android-home.png
+            adb shell uiautomator dump /sdcard/screen.xml
+            adb shell cat /sdcard/screen.xml | grep -q 'مولد رقم واحد'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Android-preview
+          path: android-home.png

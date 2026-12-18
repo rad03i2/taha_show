@@ -26,13 +26,22 @@ try {
   for(const n of [data.names,data.phones,data.photos]) assert.equal(n,100);
   assert.deepEqual(data.team,['حسن علي','طه علي','ali']);
   assert.deepEqual(data.counts,[34,33,33]);
-  assert.equal(data.receipts,555);
+  assert.equal(data.receipts,1155);
   await shot('home');
   for(const path of ['more','subs','debts','notes','books','phones','table','team','sub/'+data.id]){
     await page.evaluate(p=>window.__gl.nav.go('/'+p),path);
     await shot(path.split('/')[0]);
+    if(path==='phones') assert.equal(await page.locator('.srow .owe').count(),0);
     if(path==='subs') await page.waitForSelector('.srow .portrait.preset',{timeout:3000});
   }
+  await page.evaluate(async()=>{
+    const S=window.__gl.S;
+    await (await import('/js/print.js')).printReceipt(S.receiptsOf(S.allSubs()[0].id)[0].id);
+  });
+  await page.waitForSelector('.paper canvas',{timeout:5000});
+  await shot('receipt');
+  await page.evaluate(async()=>{ (await import('/js/ui.js')).closeSheet(); });
+  await page.waitForTimeout(350);
   await page.click('.photo-open',{timeout:5000});
   await page.setInputFiles('[data-photo]','branding/splash.png');
   await page.waitForSelector('img.portrait',{timeout:5000});

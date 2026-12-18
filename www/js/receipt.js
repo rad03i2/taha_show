@@ -177,6 +177,8 @@ const shortId = (id) => String(id || '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 6
 // الموقع في الوصل رموز فقط: «م ق . ف1 . كا شهاب» = مولدة قديمة · فيز 1 · كابينة شهاب (م + أول حرف من قديمة/جديدة، ف + رقم الفيز، كا = كابينة + اسمها الحقيقي)
 const genLabel = (gen) => {
   const n = String((gen && gen.name) || '').trim();
+  const showNumber = ['مولد رقم واحد', 'مولد رقم اثنين', 'مولد رقم ثلاثة'].indexOf(n);
+  if (showNumber >= 0) return 'بورد ' + (showNumber + 1);
   if (/قديم/.test(n)) return 'بورد ق';
   if (/جديد/.test(n)) return 'بورد ج';
   const t = n.replace(/^ال/, '').replace(/^مولدة\s*/, '').replace(/^ال/, '').trim();
