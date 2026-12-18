@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0A2342">
+  <meta name="color-scheme" content="light dark">
+  <title>حسابات المولدة</title>
+  <script>try{var t=localStorage.getItem('gl.theme');if(t&&t!=='auto')document.documentElement.dataset.theme=t;var l=JSON.parse(localStorage.getItem('gl.lock')||'null');if(l&&l.on)document.documentElement.className='locked';}catch(e){}</script>
+  <link rel="preload" href="fonts/cairo-arabic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/cairo-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="modulepreload" href="js/util.js">
+  <link rel="modulepreload" href="js/store.js">
+  <link rel="modulepreload" href="js/fx.js">
+  <link rel="modulepreload" href="js/ui.js">
+  <link rel="modulepreload" href="js/nav.js">
+  <link rel="modulepreload" href="js/sync.js">
+  <link rel="modulepreload" href="js/views.js">
+  <link rel="modulepreload" href="js/forms.js">
+  <link rel="modulepreload" href="js/hold.js">
+  <link rel="modulepreload" href="js/update.js">
+  <link rel="modulepreload" href="js/request.js">
+  <link rel="modulepreload" href="js/print.js">
+  <link rel="modulepreload" href="js/receipt.js">
+  <link rel="modulepreload" href="js/table.js">
+  <link rel="modulepreload" href="js/lock.js">
+</head>
+<body>
+  <div id="splash"><div class="sp-logo"><svg viewBox="0 0 24 24"><path d="M13.2 2.5 5.2 13.6h5.6l-1 7.9 8-11.1h-5.6z" fill="currentColor"/></svg></div></div>
+  <div id="app">
+    <div id="view" class="view"></div>
+    <nav id="tabbar" class="tabbar" aria-label="التنقل الرئيسي"></nav>
+  </div>
+  <script src="js/polyfill.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

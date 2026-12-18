@@ -1,0 +1,11 @@
+{
+  "appId": "com.taha.generator.show",
+  "appName": "حسابات المولدة - عرض",
+  "webDir": "www",
+  "backgroundColor": "#0A2342",
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 0, "backgroundColor": "#0A2342", "androidScaleType": "CENTER_CROP", "showSpinner": false },
+    "StatusBar": { "style": "DARK", "backgroundColor": "#0A2342", "overlaysWebView": false }
+  }
+}
