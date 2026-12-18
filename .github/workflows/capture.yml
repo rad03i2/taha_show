@@ -1,0 +1,95 @@
+name: Demo interface capture
+on:
+  push:
+    branches: [media/capture-54]
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Capture fictional offline demonstration
+        run: |
+          npm install --no-save --no-audit --no-fund playwright-core
+          python3 -m http.server 8174 --bind 127.0.0.1 -d www &
+          cat > capture.mjs <<'JS'
+          import { chromium } from 'playwright-core';
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          fs.mkdirSync('media',{recursive:true});
+          const b=await chromium.launch({channel:'chrome',args:['--no-sandbox']});
+          const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:2.5,isMobile:true,locale:'ar-IQ',timezoneId:'Asia/Baghdad'});
+          p.on('pageerror',e=>console.error(e.message));
+          p.setDefaultTimeout(4500);
+          const wait=t=>p.waitForTimeout(t);
+          const shot=async(n,ms=450)=>{if(ms)await wait(ms); await p.screenshot({path:'media/'+n+'.png'});console.log(n)};
+          const go=async n=>{await p.evaluate(path=>window.__gl.nav.go('/'+path),n);await wait(345)};
+          const click=async s=>p.locator(s).first().click();
+          const step=async f=>{try{await f()}catch(e){console.error(e.message.slice(0,200))}};
+          const sequence=async (key,frames,fn)=>{for(let i=0;i<=frames;i++){await fn(i/frames,i);await wait(36);await p.screenshot({type:'jpeg',quality:95,path:'media/'+key+i+'.jpg'})}};
+          try {
+          await p.clock.install({time:new Date('2026-12-18T10:21:00Z')});
+          await p.goto('http://127.0.0.1:8174/');
+          await p.waitForFunction(()=>!!window.__gl);
+          await p.evaluate(async()=>{await document.fonts.ready;const {S}=window.__gl; S.generators().forEach((g,i)=>S.upd('generators',g.id,{capacity:[200,180,190][i]}))});
+          await shot('home',850);
+          await step(async()=>{await click('.card.gen');await shot('gen');await p.locator('[data-act="phase"]').nth(1).click();await shot('phase');await click('.card.cab');await shot('cab')});
+          for(let s of ['subs','debts','notes','books','incomes','expenses','incomes/staff','prices','phones','team','log','more','table']){
+            await step(async()=>{await go(s); await shot(s.split('/').at(-1),260);
+              if(s==='more'){await p.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));await shot('backup')}
+              if(s==='debts'){await click('[data-act="dfilter"][data-k="late"]');await shot('late')}
+              if(s==='notes'){await click('[data-act="note-done"]');await shot('closed')}
+              if(s==='table'){
+                await sequence('swipe',24,async(t,i)=>p.evaluate(i=>document.querySelector('#tbl canvas').dispatchEvent(new WheelEvent('wheel',{deltaX:i?-9:0,bubbles:true})),i));
+                await shot('last');
+              }
+            });
+          }
+          await go('subs');
+          await step(async()=>{
+            await click('[data-act="filter"][data-k="debt"]');await shot('delayed');
+            await click('[data-act="filter"][data-k="all"]');await wait(200);
+            await sequence('browse',23,t=>p.evaluate(t=>window.scrollTo(0,Math.round(365*(.5-.5*Math.cos(Math.PI*t)))),t));
+            await p.evaluate(()=>window.scrollTo(0,0));await wait(260);
+            for(const [i,x] of ['أ','أن','أنس','أنس ه','أنس هاشم'].entries()){await p.fill('#q',x);await shot('find'+i,280)}
+          });
+          let id=await p.evaluate(()=>window.__gl.S.allSubs()[1].id);
+          await go('sub/'+id);await shot('due');
+          await step(async()=>{await click('[data-act="edit-sub"]');await shot('edit');await p.evaluate(async()=>{ (await import('/js/ui.js')).closeSheet() });await wait(440)});
+          await step(async()=>{await click('[data-act="pay"]');await shot('pay');await p.evaluate(async()=>{ (await import('/js/ui.js')).closeSheet() });await wait(440)});
+          await go('subs');await go('sub/'+id);await shot('before');
+          const tile=p.locator('.mt.cur');const box=await tile.boundingBox();
+          fs.writeFileSync('media/tile.json',JSON.stringify(box)); console.log(box);
+          await p.clock.pauseAt(new Date('2026-12-18T10:26:00Z'));
+          await p.mouse.move(box.x+box.width/2,box.y+box.height/2);
+          await p.mouse.down();
+          await sequence('hold',62,async(t,i)=>{if(i)await p.clock.runFor(i%3===0?34:33)});
+          await p.mouse.up();
+          await p.clock.runFor(220);await shot('check',120);
+          await p.clock.runFor(650);await shot('toast',370);
+          await p.clock.runFor(2700);await shot('paid',360);
+          await p.clock.resume();
+          const r=await p.evaluate(async id=>{
+            const {S}=window.__gl,sub=S.ix().sub.get(id),rc=S.receiptsOf(id)[0];
+            const m=await import('/js/receipt.js'); await m.loadFonts();
+            await (await import('/js/print.js')).printReceipt(rc.id);
+            return {due:S.debtOf(sub).total,amount:rc.amount,rc:m.payReceiptDoc(rc,{color:true}).toDataURL(),statement:m.statementDoc(sub,{color:true}).toDataURL()};
+          },id);
+          for(let k of ['rc','statement']) fs.writeFileSync('media/'+k+'.png',Buffer.from(r[k].split(',')[1],'base64'));
+          await shot('receipt');
+          assert.equal(r.amount,24000);assert.equal(r.due,0);
+          }finally{await b.close()}
+          JS
+          node capture.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Demo-screen-recording
+          path: media
+          retention-days: 2
